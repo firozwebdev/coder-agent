@@ -1,0 +1,138 @@
+# Coding Agent Configuration
+provider: ollama
+model: codellama-7b-instruct-q4
+ollama_url: http://localhost:11434
+max_tokens: 2048
+temperature: 0.0
+
+# Model switching configuration
+models:
+  fast_model: "phi-3-mini-4k-instruct" # 3.8B params, <4GB RAM
+  smart_model: "deepseek-coder-6.7b-instruct-q4" # 6.7B params
+  expert_model: "codellama-13b-instruct-q4" # On-demand
+
+# Resource thresholds for model switching
+resource_thresholds:
+  ram_limit_gb: 8
+  vram_limit_gb: 6
+  cpu_fallback_threshold: 0.85
+  ram_fallback_threshold: 0.90
+
+# Retrieval configuration
+retrieval:
+  chunk_size: 1200
+  chunk_overlap: 200
+  top_k: 12
+  rerank_top: 5
+  embedding_model: "all-MiniLM-L6-v2"
+  reranker_model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+# Memory management
+memory:
+  short_term_limit: 5
+  compress_every: 10
+  max_memory_items: 100
+  summary_max_tokens: 256
+
+# Performance settings - RTX 3060 12GB Optimized
+performance:
+  enable_streaming: true
+  enable_caching: true
+  cache_ttl_seconds: 3600
+  max_concurrent_requests: 4
+  prefetch_enabled: true
+
+  # RTX 3060 specific optimizations
+  gpu_optimizations:
+    enable_gpu_embeddings: true
+    embedding_batch_size: 48
+    use_mixed_precision: true
+    tensor_core_optimization: true
+    vram_allocation_fraction: 0.8
+
+  # Semantic caching
+  semantic_cache:
+    enabled: true
+    similarity_threshold: 0.85
+    max_entries: 1000
+    save_to_disk: true
+    cache_file: "./data/semantic_cache.pkl"
+
+  # Predictive prefetching
+  predictive_prefetch:
+    enabled: true
+    max_predictions: 3
+    confidence_threshold: 0.3
+    prefetch_timeout: 300
+
+  # Token budgeting
+  token_budget:
+    dynamic_allocation: true
+    min_response_tokens: 256
+    context_priority: "balanced" # balanced, context_heavy, response_heavy
+
+  # Continuous batching
+  continuous_batching:
+    enabled: true
+    max_batch_size: 4
+    batch_timeout_ms: 100
+
+# Safety settings
+safety:
+  preview_diffs: true
+  require_approval: true
+  dangerous_commands:
+    - "rm -rf"
+    - "sudo"
+    - "format"
+    - "del /s"
+  audit_log_enabled: true
+
+# Tool configuration
+tools:
+  enabled:
+    - file_operations
+    - git_operations
+    - shell_commands
+    - test_runner
+    - linter
+    - formatter
+
+  file_operations:
+    max_file_size_mb: 10
+    allowed_extensions:
+      [
+        ".py",
+        ".js",
+        ".ts",
+        ".java",
+        ".cpp",
+        ".c",
+        ".h",
+        ".md",
+        ".txt",
+        ".json",
+        ".yaml",
+        ".yml",
+      ]
+
+  git_operations:
+    auto_commit: false
+    commit_message_template: "AI Agent: {description}"
+
+  shell_commands:
+    timeout_seconds: 30
+    max_output_lines: 1000
+
+# Database configuration
+database:
+  type: sqlite
+  path: "./data/agent.db"
+  vector_db_path: "./data/chroma_db"
+
+# Logging
+logging:
+  level: INFO
+  file: "./logs/agent.log"
+  max_size_mb: 100
+  backup_count: 5

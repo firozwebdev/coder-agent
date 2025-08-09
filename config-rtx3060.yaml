@@ -1,0 +1,166 @@
+# RTX 3060 12GB Optimized Configuration
+# This configuration is specifically tuned for maximum performance on RTX 3060
+
+# Model settings - Optimized for 12GB VRAM
+provider: ollama
+model: deepseek-coder-6.7b-instruct-q4  # Sweet spot for 3060
+ollama_url: http://localhost:11434
+max_tokens: 2048
+temperature: 0.0
+
+# Model switching - RTX 3060 optimized tiers
+models:
+  fast_model: "phi-3-mini-4k-instruct"           # 3.8B, 55-60 t/s, 5.8GB VRAM
+  smart_model: "deepseek-coder-6.7b-instruct-q4" # 6.7B, 42-48 t/s, 8.2GB VRAM
+  expert_model: "codellama-13b-instruct-q4"      # 13B, 28-32 t/s, 9.1GB VRAM
+
+# Resource thresholds - Tuned for 12GB VRAM
+resource_thresholds:
+  ram_limit_gb: 16
+  vram_limit_gb: 12
+  cpu_fallback_threshold: 0.80
+  ram_fallback_threshold: 0.85
+  vram_fallback_threshold: 0.90
+
+# Retrieval configuration - Optimized for speed
+retrieval:
+  chunk_size: 1000      # Slightly smaller for faster processing
+  chunk_overlap: 150
+  top_k: 10            # Reduced for speed
+  rerank_top: 4        # Focused on quality
+  embedding_model: "all-MiniLM-L6-v2"
+  reranker_model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+# Memory management - Aggressive compression
+memory:
+  short_term_limit: 4   # Smaller for faster access
+  compress_every: 8     # More frequent compression
+  max_memory_items: 80  # Reduced for speed
+  summary_max_tokens: 200
+
+# Performance settings - RTX 3060 12GB Optimized
+performance:
+  enable_streaming: true
+  enable_caching: true
+  cache_ttl_seconds: 7200  # Longer cache for better hit rate
+  max_concurrent_requests: 3  # Optimal for 3060
+  prefetch_enabled: true
+  
+  # RTX 3060 specific optimizations
+  gpu_optimizations:
+    enable_gpu_embeddings: true
+    embedding_batch_size: 48      # Optimal for 3060
+    use_mixed_precision: true     # FP16 for speed
+    tensor_core_optimization: true
+    vram_allocation_fraction: 0.85  # Use most of 12GB
+    enable_flash_attention: true
+    cudnn_benchmark: true
+  
+  # Semantic caching - Aggressive for speed
+  semantic_cache:
+    enabled: true
+    similarity_threshold: 0.82    # Slightly lower for more hits
+    max_entries: 1500            # More cache entries
+    save_to_disk: true
+    cache_file: "./data/semantic_cache_rtx3060.pkl"
+    auto_save_interval: 300      # Save every 5 minutes
+  
+  # Predictive prefetching - Tuned for 3060
+  predictive_prefetch:
+    enabled: true
+    max_predictions: 4           # More predictions
+    confidence_threshold: 0.25   # Lower threshold for more prefetching
+    prefetch_timeout: 200        # Faster timeout
+    background_prefetch: true
+  
+  # Token budgeting - Optimized allocation
+  token_budget:
+    dynamic_allocation: true
+    min_response_tokens: 256
+    context_priority: "balanced"
+    adaptive_allocation: true    # Adjust based on query type
+  
+  # Continuous batching - 3060 optimized
+  continuous_batching:
+    enabled: true
+    max_batch_size: 3           # Optimal for 3060
+    batch_timeout_ms: 80        # Faster batching
+    dynamic_batching: true
+
+# Safety settings - Streamlined for performance
+safety:
+  preview_diffs: true
+  require_approval: false       # Disabled for speed (enable if needed)
+  dangerous_commands:
+    - "rm -rf"
+    - "sudo"
+    - "format"
+    - "del /s"
+  audit_log_enabled: true
+  max_audit_entries: 500       # Smaller for performance
+
+# Tool configuration - Performance focused
+tools:
+  enabled:
+    - file_operations
+    - shell_commands
+    - git_operations
+  
+  file_operations:
+    max_file_size_mb: 8         # Reduced for speed
+    allowed_extensions: [".py", ".js", ".ts", ".java", ".cpp", ".c", ".h", ".md", ".txt", ".json", ".yaml", ".yml"]
+    async_operations: true      # Enable async file ops
+  
+  shell_commands:
+    timeout_seconds: 25         # Faster timeout
+    max_output_lines: 800       # Reduced for speed
+    parallel_execution: true    # Enable parallel commands
+  
+  git_operations:
+    auto_commit: false
+    commit_message_template: "AI Agent: {description}"
+    fast_operations: true       # Use git fast commands
+
+# Database configuration - SSD optimized
+database:
+  type: sqlite
+  path: "./data/agent_rtx3060.db"
+  vector_db_path: "./data/chroma_db_rtx3060"
+  wal_mode: true              # Write-ahead logging for speed
+  cache_size: 10000           # Larger cache
+  synchronous: "NORMAL"       # Balanced safety/speed
+
+# Logging - Performance focused
+logging:
+  level: INFO
+  file: "./logs/agent_rtx3060.log"
+  max_size_mb: 50             # Smaller log files
+  backup_count: 3
+  async_logging: true         # Non-blocking logging
+
+# RTX 3060 Specific Optimizations
+rtx3060_optimizations:
+  # Memory management
+  gpu_memory_growth: true     # Allow dynamic memory growth
+  memory_limit_mb: 11000      # Reserve 1GB for system
+  
+  # Compute optimizations
+  use_tensor_cores: true      # Leverage Tensor Cores
+  mixed_precision_training: false  # Inference only
+  
+  # Model loading
+  model_offloading: true      # Offload unused model parts
+  quantization: "int4"        # Use 4-bit quantization
+  
+  # Inference optimizations
+  kv_cache_optimization: true
+  attention_optimization: true
+  batch_size_auto_tune: true
+  
+  # Thermal management
+  temperature_monitoring: true
+  thermal_throttling: false   # Disable for max performance
+  
+  # Power management
+  power_limit_watts: 170      # 3060 TGP
+  boost_clock_mhz: 1777       # Typical boost clock
